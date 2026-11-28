@@ -1,0 +1,131 @@
+@font-face {
+  font-family: 'Archivo';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  font-stretch: 112% 125%;
+  src: url('/fonts/archivo-latin-wdth-normal.woff2') format('woff2-variations'),
+    url('/fonts/archivo-latin-wdth-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url('/fonts/jetbrains-mono-latin-wght-normal.woff2') format('woff2-variations'),
+    url('/fonts/jetbrains-mono-latin-wght-normal.woff2') format('woff2');
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+img,
+svg,
+video,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+input,
+button,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  line-height: var(--lh-heading);
+  overflow-wrap: break-word;
+}
+
+h1 {
+  font-size: var(--fs-h1);
+  font-weight: 800;
+  font-stretch: 125%;
+}
+
+p {
+  overflow-wrap: break-word;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 3px;
+}
+
+.grid > * {
+  min-width: 0;
+}
+
+.dither {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(#ffffff12 1px, transparent 1.2px);
+  background-size: 6px 6px;
+  -webkit-mask-image: radial-gradient(ellipse at 72% 45%, #000 10%, transparent 70%);
+  mask-image: radial-gradient(ellipse at 72% 45%, #000 10%, transparent 70%);
+}
+
+.laser {
+  display: block;
+  block-size: 2px;
+  inline-size: 100%;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--lime) 30%, var(--lime-core) 50%, var(--lime) 70%, transparent);
+  box-shadow: 0 0 30px 6px var(--lime-glow), 0 0 140px 40px var(--lime-glow-wide);
+}
+
+.concept-badge {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label-sm);
+  line-height: var(--lh-label);
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted-label);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

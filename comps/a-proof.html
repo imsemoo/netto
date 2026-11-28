@@ -1,0 +1,63 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{width:1600px;height:1200px;font-family:"Inter Tight",sans-serif;color:#0b0d12;background:linear-gradient(180deg,#f7f9fc 0%,#e9f0fb 100%);position:relative;overflow:hidden}
+body:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#0b0d1208 1px,transparent 1px),linear-gradient(90deg,#0b0d1208 1px,transparent 1px);background-size:80px 80px}
+nav{position:absolute;left:80px;right:80px;top:44px;display:flex;align-items:center;gap:40px;font-size:18px;color:#3b4252}
+.logo{font-weight:700;font-size:26px;color:#0b0d12;display:flex;gap:10px;align-items:center}
+.logo i{width:22px;height:22px;border-radius:6px;background:#0b0d12;position:relative;display:inline-block}
+.logo i:after{content:"";position:absolute;left:5px;right:5px;bottom:5px;height:4px;background:#2f6bff;border-radius:2px}
+nav .sp{flex:1}
+nav .cta{background:#0b0d12;color:#fff;padding:12px 20px;border-radius:10px;font-weight:600}
+.k{position:absolute;left:80px;top:150px;font-family:"Geist Mono";font-size:16px;letter-spacing:.08em;color:#2f6bff}
+h1{position:absolute;left:80px;top:184px;font-size:84px;line-height:1.1;letter-spacing:-.035em;font-weight:600;width:1100px}
+h1 s{text-decoration:none;color:#9aa3b2;position:relative}
+h1 s:after{content:"";position:absolute;left:-4px;right:-4px;top:52%;height:6px;background:#ff4d3d;transform:rotate(-2deg)}
+.sub{position:absolute;left:80px;top:400px;font-size:24px;color:#4a5263;width:760px;line-height:1.55}
+.stage{position:absolute;left:80px;right:80px;top:540px;bottom:-40px;background:#fff;border:1px solid #d9e1ee;border-radius:18px;box-shadow:0 40px 80px -30px #1b2b5a40;display:grid;grid-template-columns:240px 1fr 360px}
+.side{border-right:1px solid #edf1f7;padding:28px 22px;font-size:16px;color:#5b6475;display:grid;gap:14px;align-content:start}
+.side b{color:#0b0d12;background:#eef3ff;padding:9px 12px;border-radius:8px;font-weight:600}
+.side span{padding:0 12px}
+.main{padding:30px 34px}
+.row{display:flex;justify-content:space-between;align-items:baseline}
+.lab{font-family:"Geist Mono";font-size:13px;letter-spacing:.08em;color:#7b8496;text-transform:uppercase}
+.big{font-size:56px;font-weight:600;letter-spacing:-.03em;margin-top:6px}
+.wf{margin-top:40px;height:320px;display:grid;grid-template-columns:repeat(7,1fr);gap:16px;border-bottom:1px solid #edf1f7;position:relative}
+.bar{position:relative}
+.bar div{position:absolute;left:0;right:0;border-radius:6px}
+.bar small{position:absolute;bottom:-30px;left:0;right:0;text-align:center;font-family:"Geist Mono";font-size:12px;color:#7b8496}
+.bar em{position:absolute;left:0;right:0;text-align:center;font-style:normal;font-family:"Geist Mono";font-size:13px;color:#0b0d12}
+.panel{border-left:1px solid #edf1f7;padding:28px 26px;display:grid;gap:16px;align-content:start}
+.ord{border:1px solid #edf1f7;border-radius:12px;padding:16px}
+.ord .t{display:flex;justify-content:space-between;font-weight:600;font-size:17px}
+.ord .m{font-family:"Geist Mono";font-size:13px;color:#7b8496;margin-top:8px;display:flex;justify-content:space-between}
+.neg{color:#ff4d3d}.pos{color:#13a35b}
+.tag{position:absolute;right:80px;top:150px;font-family:"Geist Mono";font-size:14px;color:#7b8496}
+</style></head><body>
+<nav><div class="logo"><i></i>Netto</div><span>Product</span><span>Pricing</span><span>Changelog</span><div class="sp"></div><span>Sign in</span><span class="cta">Connect your store</span></nav>
+<div class="k">PROFIT ANALYTICS FOR ONLINE STORES</div>
+<div class="tag">Concept with sample data</div>
+<h1>Revenue says <s>$48,210</s><br>Profit says $6,904</h1>
+<p class="sub">Netto takes every order apart and subtracts ads shipping fees and returns so you see what you actually kept</p>
+<div class="stage">
+ <div class="side"><b>Profit</b><span>Orders</span><span>Products</span><span>Ad channels</span><span>Returns</span><span>Settings</span></div>
+ <div class="main">
+  <div class="row"><div><div class="lab">Net profit last 30 days</div><div class="big">$6,904</div></div><div class="lab">margin 14.3%</div></div>
+  <div class="wf">
+   <div class="bar"><div style="bottom:0;height:300px;background:#0b0d12"></div><em style="bottom:306px">48.2k</em><small>Revenue</small></div>
+   <div class="bar"><div style="bottom:189px;height:111px;background:#ffb3ac"></div><em style="bottom:306px">−17.9k</em><small>Cost</small></div>
+   <div class="bar"><div style="bottom:119px;height:70px;background:#ff8a7d"></div><em style="bottom:195px">−11.2k</em><small>Ads</small></div>
+   <div class="bar"><div style="bottom:88px;height:31px;background:#ff6d5e"></div><em style="bottom:125px">−5.1k</em><small>Shipping</small></div>
+   <div class="bar"><div style="bottom:61px;height:27px;background:#ff4d3d"></div><em style="bottom:94px">−4.3k</em><small>Returns</small></div>
+   <div class="bar"><div style="bottom:43px;height:18px;background:#e03a2b"></div><em style="bottom:67px">−2.8k</em><small>Fees</small></div>
+   <div class="bar"><div style="bottom:0;height:43px;background:#2f6bff"></div><em style="bottom:49px">6.9k</em><small>Profit</small></div>
+  </div>
+ </div>
+ <div class="panel"><div class="lab">Orders that lost money</div>
+  <div class="ord"><div class="t"><span>#10482</span><span class="neg">−$12.40</span></div><div class="m"><span>Meta ads $31</span><span>returned</span></div></div>
+  <div class="ord"><div class="t"><span>#10477</span><span class="neg">−$4.15</span></div><div class="m"><span>free shipping</span><span>2 items</span></div></div>
+  <div class="ord"><div class="t"><span>#10471</span><span class="pos">+$22.80</span></div><div class="m"><span>organic</span><span>repeat buyer</span></div></div>
+ </div>
+</div>
+</body></html>

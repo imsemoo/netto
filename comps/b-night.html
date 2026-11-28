@@ -1,0 +1,32 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112..125,500..800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{width:1600px;height:1200px;background:#060707;color:#eef0ea;font-family:Archivo,sans-serif;position:relative;overflow:hidden}
+.dither{position:absolute;inset:0;background-image:radial-gradient(#ffffff12 1px,transparent 1.2px);background-size:6px 6px;-webkit-mask-image:radial-gradient(ellipse at 72% 45%,#000 10%,transparent 70%);mask-image:radial-gradient(ellipse at 72% 45%,#000 10%,transparent 70%)}
+.laser{position:absolute;left:0;right:0;top:660px;height:2px;background:linear-gradient(90deg,transparent,#c6ff3d 30%,#f4ffd6 50%,#c6ff3d 70%,transparent);box-shadow:0 0 30px 6px #c6ff3d55,0 0 140px 40px #c6ff3d1f}
+nav{position:absolute;left:90px;right:90px;top:50px;display:flex;justify-content:space-between;align-items:center;font-family:"JetBrains Mono";font-size:16px;letter-spacing:.1em;color:#8b8f86}
+nav b{color:#eef0ea;font-family:Archivo;font-weight:800;font-stretch:125%;font-size:26px;letter-spacing:.02em}
+.k{position:absolute;left:90px;top:160px;font-family:"JetBrains Mono";font-size:18px;letter-spacing:.12em;color:#c6ff3d}
+.rev{position:absolute;left:84px;top:210px;font-weight:800;font-stretch:125%;font-size:190px;line-height:1;letter-spacing:-.02em;color:#2b2e2a}
+.rev small,.pro small{display:block;font-size:20px;font-family:"JetBrains Mono";letter-spacing:.12em;font-weight:400;margin-bottom:16px}
+.rev small{color:#5d6259}
+.pro{position:absolute;left:84px;top:720px;font-weight:800;font-stretch:125%;font-size:220px;line-height:1;letter-spacing:-.02em}
+.pro small{color:#c6ff3d}
+.beams{position:absolute;right:100px;top:240px;width:480px;height:400px;display:flex;align-items:flex-end;gap:20px}
+.beams div{flex:1;background:linear-gradient(180deg,#eef0ea,#eef0ea00);position:relative}
+.beams div span{position:absolute;bottom:-34px;left:-10px;right:-10px;text-align:center;font-family:"JetBrains Mono";font-size:13px;color:#8b8f86}
+.beams div.g{background:linear-gradient(180deg,#c6ff3d,#c6ff3d10);box-shadow:0 0 40px #c6ff3d66}
+.copy{position:absolute;right:100px;top:740px;width:360px;font-size:24px;line-height:1.55;color:#b9bdb3;font-stretch:112%}
+.btn{display:inline-block;margin-top:26px;background:#c6ff3d;color:#060707;padding:16px 26px;font-weight:800;font-size:18px;font-family:"JetBrains Mono"}
+.tag{position:absolute;left:90px;bottom:56px;font-family:"JetBrains Mono";font-size:14px;color:#5d6259;letter-spacing:.1em}
+</style></head><body>
+<div class="dither"></div><div class="laser"></div>
+<nav><b>NETTO</b><span>PRODUCT&nbsp;&nbsp;&nbsp;PRICING&nbsp;&nbsp;&nbsp;SIGN IN</span></nav>
+<div class="k">WHAT YOUR STORE ACTUALLY KEPT</div>
+<div class="rev"><small>REVENUE LAST 30 DAYS</small>$48,210</div>
+<div class="beams"><div style="height:100%;opacity:.9"><span>REV</span></div><div style="height:63%;opacity:.5"><span>COST</span></div><div style="height:40%;opacity:.4"><span>ADS</span></div><div style="height:30%;opacity:.32"><span>SHIP</span></div><div style="height:21%;opacity:.26"><span>RET</span></div><div class="g" style="height:14%"><span style="color:#c6ff3d">KEPT</span></div></div>
+<div class="pro"><small>PROFIT AFTER EVERYTHING</small>$6,904</div>
+<div class="copy">Ads shipping fees and returns taken off every order so you get one number you can plan with<br><span class="btn">CONNECT YOUR STORE</span></div>
+<div class="tag">CONCEPT WITH SAMPLE DATA</div>
+</body></html>
