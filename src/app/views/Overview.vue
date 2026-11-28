@@ -3,9 +3,12 @@ import { computed } from 'vue'
 import { money } from '../../data/format'
 import { addDays, RANGE_DAYS, rangeStart, type Order } from '../../data/generate'
 import { daily, inRange, totals, waterfall } from '../../data/metrics'
+import Icon from '../components/Icon.vue'
 import StateView from '../components/StateView.vue'
 import TrendLine from '../components/TrendLine.vue'
 import Waterfall from '../components/Waterfall.vue'
+import { STEP_ICON } from '../icons'
+import { useTween } from '../motion'
 import { store } from '../store'
 
 interface PeriodSums {
@@ -86,14 +89,27 @@ const marginDelta = computed((): Delta | null => {
   return { text: `${pointsFormat.format(rounded)} pts`, tone: toneOf(rounded, true) }
 })
 
-const keptKpi = computed(() => ({ value: money(current.value.kept, { cents: false }), delta: relative((p) => p.kept) }))
+// The figures ease to a new range once its view is ready, so the count runs where it can be seen.
+const live = (pick: (p: PeriodSums) => number) => () => (store.state === 'ready' ? pick(current.value) : null)
+const shown = {
+  kept: useTween(live((p) => p.kept)),
+  revenue: useTween(live((p) => p.revenue)),
+  margin: useTween(live(margin)),
+  orders: useTween(live((p) => p.orders)),
+  lossOrders: useTween(live((p) => p.lossOrders)),
+  ads: useTween(live((p) => p.ads)),
+}
+const dollars = (cents: number) => money(Math.round(cents), { cents: false })
+const count = (n: number) => countFormat.format(Math.round(n))
+
+const keptKpi = computed(() => ({ value: dollars(shown.kept.value), delta: relative((p) => p.kept) }))
 
 const kpis = computed(() => [
-  { key: 'revenue', label: 'Revenue', value: money(current.value.revenue, { cents: false }), delta: relative((p) => p.revenue) },
-  { key: 'margin', label: 'Margin', value: percentFormat.format(margin(current.value)), delta: marginDelta.value },
-  { key: 'orders', label: 'Orders', value: countFormat.format(current.value.orders), delta: relative((p) => p.orders) },
-  { key: 'loss', label: 'Orders that lost money', value: countFormat.format(current.value.lossOrders), delta: relative((p) => p.lossOrders, false) },
-  { key: 'ads', label: 'Ad spend', value: money(current.value.ads, { cents: false }), delta: relative((p) => p.ads, false) },
+  { key: 'revenue', icon: STEP_ICON.revenue, label: 'Revenue', value: dollars(shown.revenue.value), delta: relative((p) => p.revenue) },
+  { key: 'margin', icon: 'percent', label: 'Margin', value: percentFormat.format(shown.margin.value), delta: marginDelta.value },
+  { key: 'orders', icon: 'shopping-bag', label: 'Orders', value: count(shown.orders.value), delta: relative((p) => p.orders) },
+  { key: 'loss', icon: 'trending-down', label: 'Orders that lost money', value: count(shown.lossOrders.value), delta: relative((p) => p.lossOrders, false) },
+  { key: 'ads', icon: STEP_ICON.ads, label: 'Ad spend', value: dollars(shown.ads.value), delta: relative((p) => p.ads, false) },
 ])
 
 const days = computed(() => RANGE_DAYS[store.range])
@@ -122,7 +138,7 @@ const leaks = computed(() => {
         <h2 id="kpi-title" class="visually-hidden">Last {{ days }} days</h2>
 
         <div class="kpi-hero">
-          <p class="label">Kept in {{ days }} days</p>
+          <p class="label kpi-label"><Icon :name="STEP_ICON.kept" :size="16" class="kpi-icon" />Kept in {{ days }} days</p>
           <p class="hero-value">{{ keptKpi.value }}</p>
           <p v-if="keptKpi.delta" class="delta" :class="`delta-${keptKpi.delta.tone}`">
             {{ keptKpi.delta.text }}
@@ -132,8 +148,8 @@ const leaks = computed(() => {
         </div>
 
         <dl class="kpi-list">
-          <div v-for="kpi in kpis" :key="kpi.key" class="kpi">
-            <dt class="label">{{ kpi.label }}</dt>
+          <div v-for="kpi in kpis" :key="kpi.key" class="kpi edge-light">
+            <dt class="label kpi-label"><Icon :name="kpi.icon" :size="14" class="kpi-icon" />{{ kpi.label }}</dt>
             <dd class="kpi-value">{{ kpi.value }}</dd>
             <dd v-if="kpi.delta" class="delta" :class="`delta-${kpi.delta.tone}`">
               {{ kpi.delta.text }}
@@ -143,22 +159,22 @@ const leaks = computed(() => {
         </dl>
       </section>
 
-      <section class="panel panel-waterfall" aria-labelledby="waterfall-title">
+      <section class="panel panel-waterfall edge-light" aria-labelledby="waterfall-title">
         <h2 id="waterfall-title" class="panel-title">Where the revenue went</h2>
         <Waterfall :steps="steps" size="full" />
       </section>
 
       <div class="side">
-        <section class="panel" aria-labelledby="trend-title">
+        <section class="panel edge-light" aria-labelledby="trend-title">
           <h2 id="trend-title" class="panel-title">Daily kept</h2>
           <TrendLine :days="trend" />
         </section>
 
-        <section class="panel" aria-labelledby="leaks-title">
+        <section class="panel edge-light" aria-labelledby="leaks-title">
           <h2 id="leaks-title" class="panel-title">Biggest leaks</h2>
           <ol class="leaks">
             <li v-for="leak in leaks" :key="leak.key" class="leak">
-              <span class="leak-name label">{{ leak.label }}</span>
+              <span class="leak-name label"><Icon :name="STEP_ICON[leak.key]" :size="14" class="step-icon" />{{ leak.label }}</span>
               <span class="leak-share">{{ leak.share }}</span>
               <span class="leak-amount">{{ leak.amount }} of revenue</span>
               <span class="leak-bar" aria-hidden="true"><span :style="{ inlineSize: leak.width }"></span></span>
@@ -224,6 +240,22 @@ const leaks = computed(() => {
   min-width: 0;
   padding-block-start: var(--space-3);
   border-block-start: 1px solid var(--faint);
+}
+
+.kpi-label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.kpi-icon {
+  color: var(--ink);
+  opacity: 0.8;
+}
+
+.kpi-hero .kpi-icon {
+  color: var(--lime);
+  opacity: 1;
 }
 
 .kpi dd {
@@ -325,6 +357,9 @@ const leaks = computed(() => {
 
 .leak-name {
   grid-area: name;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
 }
 
 .leak-share {

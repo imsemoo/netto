@@ -2,8 +2,10 @@
 import { computed, ref } from 'vue'
 import { money } from '../../data/format'
 import { byChannel, inRange, orderProfit, totals } from '../../data/metrics'
+import type { ChannelId } from '../../data/catalog'
 import BarList, { type BarItem } from '../components/BarList.vue'
 import StateView from '../components/StateView.vue'
+import { CHANNEL_ICON } from '../icons'
 import { store } from '../store'
 
 type SortKey = 'kept' | 'revenue'
@@ -32,6 +34,7 @@ const items = computed<BarItem[]>(() =>
     .map((row) => ({
       id: row.id,
       name: row.name,
+      icon: CHANNEL_ICON[row.id as ChannelId],
       revenue: row.revenue,
       kept: row.kept,
       orders: row.orders,

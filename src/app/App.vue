@@ -1,17 +1,19 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
 import type { RangeKey } from '../data/generate'
+import Icon from './components/Icon.vue'
+import { useEdgeLight, useIndicator } from './motion'
 import { RANGES, setRange, setState, store, type ViewState } from './store'
 
 const route = useRoute()
 const landingHref = import.meta.env.BASE_URL
 
 const NAV = [
-  { path: '/', label: 'Overview' },
-  { path: '/orders', label: 'Orders' },
-  { path: '/channels', label: 'Channels' },
-  { path: '/products', label: 'Products' },
+  { path: '/', label: 'Overview', icon: 'layout-dashboard' },
+  { path: '/orders', label: 'Orders', icon: 'receipt' },
+  { path: '/channels', label: 'Channels', icon: 'radio-tower' },
+  { path: '/products', label: 'Products', icon: 'package' },
 ]
 
 const RANGE_LABELS: Record<RangeKey, string> = { '7d': '7 DAYS', '30d': '30 DAYS', '90d': '90 DAYS' }
@@ -31,6 +33,19 @@ const navQuery = computed(() => {
   return q
 })
 
+const nav = ref<HTMLElement | null>(null)
+const rangeSwitch = ref<HTMLElement | null>(null)
+const navMark = useIndicator(nav, '[aria-current="page"]', () => route.name)
+const rangeThumb = useIndicator(rangeSwitch, '[aria-pressed="true"]', () => store.range)
+useEdgeLight()
+
+const boxStyle = (box: { x: number; y: number; w: number; h: number }) => ({
+  '--box-x': `${box.x}px`,
+  '--box-y': `${box.y}px`,
+  '--box-w': `${box.w}px`,
+  '--box-h': `${box.h}px`,
+})
+
 function onStateChange(event: Event): void {
   setState((event.target as HTMLSelectElement).value as ViewState)
 }
@@ -40,13 +55,20 @@ function onStateChange(event: Event): void {
   <div class="shell">
     <header class="sidebar">
       <a class="wordmark" :href="landingHref">NETTO</a>
-      <nav class="nav" aria-label="Main">
+      <nav ref="nav" class="nav" :class="{ 'has-mark': navMark.ready }" aria-label="Main">
+        <span
+          class="nav-mark"
+          :class="{ 'is-animated': navMark.animated }"
+          :style="boxStyle(navMark)"
+          aria-hidden="true"
+        ></span>
         <RouterLink
           v-for="item in NAV"
           :key="item.path"
           class="nav-link"
           :to="{ path: item.path, query: navQuery }"
         >
+          <Icon :name="item.icon" :size="16" class="nav-icon" />
           {{ item.label }}
         </RouterLink>
       </nav>
@@ -54,7 +76,19 @@ function onStateChange(event: Event): void {
 
     <div class="workspace">
       <div class="topbar">
-        <div class="range-switch" role="group" aria-label="Date range">
+        <div
+          ref="rangeSwitch"
+          class="range-switch"
+          :class="{ 'has-thumb': rangeThumb.ready }"
+          role="group"
+          aria-label="Date range"
+        >
+          <span
+            class="range-thumb"
+            :class="{ 'is-animated': rangeThumb.animated }"
+            :style="boxStyle(rangeThumb)"
+            aria-hidden="true"
+          ></span>
           <button
             v-for="range in RANGES"
             :key="range"

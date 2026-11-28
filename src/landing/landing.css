@@ -72,6 +72,8 @@
     'badge';
   row-gap: var(--space-5);
   padding: clamp(48px, 7vw, 96px) var(--gutter) var(--space-8);
+  /* The cursor glow and the laser head travel past the edges */
+  overflow: clip;
 }
 
 .hero > * {
@@ -116,6 +118,7 @@
   font-stretch: 125%;
   line-height: var(--lh-display);
   letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
@@ -164,6 +167,7 @@
   min-block-size: 3px;
   background: linear-gradient(180deg, var(--ink), transparent);
   opacity: var(--o);
+  transform-origin: 50% 100%;
 }
 
 .beam-tag {
@@ -185,10 +189,66 @@
   color: var(--lime);
 }
 
+.beam-kept .beam-bar {
+  position: relative;
+}
+
+/* Glow that flares once when the intro lands on KEPT */
+.beam-kept .beam-bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-shadow: 0 0 70px 14px var(--lime-glow);
+  opacity: 0;
+  pointer-events: none;
+}
+
 .hero-laser {
   grid-area: laser;
   inline-size: auto;
   margin-inline: calc(-1 * var(--gutter));
+  transform-origin: 0 50%;
+}
+
+[dir='rtl'] .hero-laser {
+  transform-origin: 100% 50%;
+}
+
+/* Bright tip that rides the laser while it sweeps in; added and removed by the intro */
+.laser-head {
+  position: absolute;
+  grid-area: laser;
+  inset-block-start: 0;
+  inset-inline-start: calc(-1 * var(--gutter));
+  inline-size: 180px;
+  block-size: 4px;
+  margin-block-start: -1px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--lime) 60%, #ffffff);
+  box-shadow: 0 0 24px 6px var(--lime-glow);
+}
+
+[dir='rtl'] .laser-head {
+  background: linear-gradient(270deg, transparent, var(--lime) 60%, #ffffff);
+}
+
+/* Soft light that follows a fine pointer; kept faint so the dim numeral holds its contrast */
+.hero-glow {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  z-index: -1;
+  inline-size: 600px;
+  block-size: 600px;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgb(198 255 61 / 0.03), rgb(238 240 234 / 0.012) 55%, transparent);
+  opacity: 0;
+  transition: opacity 500ms ease-out;
+  will-change: transform;
+}
+
+.hero-glow.is-on {
+  opacity: 1;
 }
 
 .hero-copy {
@@ -205,6 +265,9 @@
 }
 
 .hero-cta {
+  --fill: var(--lime);
+  --sweep: #ffffff;
+  --ring: 2px;
   display: inline-block;
   margin-block-start: var(--space-5);
   padding: 16px 26px;
@@ -220,7 +283,49 @@
 }
 
 .hero-cta:hover {
+  --fill: var(--lime-core);
   background: var(--lime-core);
+}
+
+/*
+ * Border sweep: a rotating conic beam behind a fill inset by the ring width,
+ * so only a moving segment of the border lights up.
+ */
+.hero-cta,
+.plan-cta {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.hero-cta::before,
+.plan-cta::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  z-index: -2;
+  inline-size: 160%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: conic-gradient(from 0deg, transparent 0 68%, var(--sweep) 86%, transparent 100%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+[dir='rtl'] .hero-cta::before,
+[dir='rtl'] .plan-cta::before {
+  translate: 50% -50%;
+}
+
+.hero-cta::after,
+.plan-cta::after {
+  content: '';
+  position: absolute;
+  inset: var(--ring);
+  z-index: -1;
+  background: var(--fill);
+  pointer-events: none;
 }
 
 .hero-badge {
@@ -253,6 +358,77 @@
     align-self: start;
     padding-block-start: var(--space-7);
   }
+}
+
+/* Photo band: the warehouse aisle under a dark wash, between the hero and the story */
+
+.photo-band {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: end;
+  min-block-size: 70vh;
+  padding: var(--space-9) var(--gutter) var(--space-8);
+  overflow: clip;
+}
+
+.photo-band > * {
+  min-width: 0;
+}
+
+.photo-band-frame {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  overflow: clip;
+}
+
+/* Taller than the band so the parallax never shows an edge */
+.photo-band-img {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: -12%;
+  inline-size: 100%;
+  max-width: none;
+  block-size: 124%;
+  object-fit: cover;
+  object-position: 50% 58%;
+}
+
+/* Blends into the hero above and darkens the floor where the text sits */
+.photo-band::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(180deg, var(--bg) 0%, rgb(6 7 7 / 0) 22%),
+    linear-gradient(0deg, rgb(6 7 7 / 0.92) 0%, rgb(6 7 7 / 0.78) 40%, rgb(6 7 7 / 0.4) 100%);
+}
+
+.photo-band-copy {
+  max-inline-size: 62rem;
+}
+
+.photo-band-label {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  font-weight: 500;
+  line-height: var(--lh-label);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--lime);
+}
+
+.photo-band-title {
+  margin-block-start: var(--space-4);
+  max-inline-size: 14ch;
+  font-size: clamp(40px, 7vw, 112px);
+  font-weight: 800;
+  font-stretch: 125%;
+  line-height: var(--lh-display);
+  color: var(--ink);
 }
 
 /* How it works: the 30-day waterfall as a scroll story */
@@ -415,9 +591,20 @@
     inline-size: 0;
   }
 
-  .how-tally-fill {
-    transition: inline-size 700ms cubic-bezier(0.2, 0.7, 0.2, 1), background-color 300ms;
+  .js .how-tally-fill {
+    transition: transform 600ms cubic-bezier(0.33, 1, 0.68, 1), background-color 300ms;
   }
+}
+
+/* With JS the tally bar scales instead of resizing */
+.js .how-tally-fill {
+  inline-size: 100%;
+  transform: scaleX(var(--s, 1));
+  transform-origin: 0 50%;
+}
+
+[dir='rtl'] .js .how-tally-fill {
+  transform-origin: 100% 50%;
 }
 
 @media (min-width: 1080px) {
@@ -448,6 +635,7 @@
     font-weight: 800;
     font-stretch: 125%;
     line-height: var(--lh-display);
+    font-variant-numeric: tabular-nums;
     white-space: nowrap;
     color: var(--ink);
   }
@@ -459,6 +647,7 @@
 
   .how-tally-pct {
     margin-block-start: var(--space-3);
+    font-variant-numeric: tabular-nums;
     font-size: var(--fs-label-sm);
     color: var(--muted-label);
   }
@@ -586,11 +775,11 @@
 
 .loss {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
   grid-template-areas:
-    'id profit'
-    'channel revenue'
-    'reason reason';
+    'thumb id profit'
+    'thumb channel revenue'
+    'thumb reason reason';
   gap: var(--space-2) var(--space-4);
   align-items: baseline;
   padding-block: var(--space-5);
@@ -599,6 +788,16 @@
 
 .loss > * {
   min-width: 0;
+}
+
+.loss-thumb {
+  grid-area: thumb;
+  align-self: start;
+  inline-size: 56px;
+  block-size: 56px;
+  object-fit: cover;
+  border-radius: var(--radius-2);
+  background: var(--faint);
 }
 
 .loss-id {
@@ -646,8 +845,9 @@
 @media (min-width: 820px) {
   .loss-head,
   .loss {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-areas: 'id channel reason revenue profit';
+    grid-template-columns: 56px minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: 'thumb id channel reason revenue profit';
+    align-items: center;
     column-gap: var(--space-5);
   }
 
@@ -662,7 +862,11 @@
     min-width: 0;
   }
 
-  .loss-head > :nth-child(n + 4) {
+  .loss-thumb {
+    align-self: center;
+  }
+
+  .loss-head > :nth-child(n + 5) {
     text-align: end;
   }
 
@@ -737,6 +941,11 @@
   display: block;
   block-size: 10px;
   min-inline-size: 3px;
+  transform-origin: 0 50%;
+}
+
+[dir='rtl'] .leak-bar {
+  transform-origin: 100% 50%;
 }
 
 .leak-bar-rev {
@@ -815,6 +1024,9 @@
 }
 
 .plan {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -824,6 +1036,24 @@
 
 .plan-featured {
   border: 2px solid var(--lime);
+}
+
+/* Specular highlight under the pointer while a card tilts */
+.plan-shine {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  z-index: -1;
+  inline-size: 420px;
+  block-size: 420px;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgb(238 240 234 / 0.07), transparent);
+  opacity: 0;
+  transition: opacity 300ms ease-out;
+}
+
+.plan.is-tilting .plan-shine {
+  opacity: 1;
 }
 
 .plan-name {
@@ -868,6 +1098,9 @@
 }
 
 .plan-cta {
+  --fill: var(--bg);
+  --sweep: var(--lime);
+  --ring: 1px;
   align-self: start;
   padding: 14px 20px;
   border: 1px solid var(--ink);
@@ -883,12 +1116,15 @@
 }
 
 .plan-featured .plan-cta {
+  --fill: var(--lime);
+  --sweep: #ffffff;
   border-color: var(--lime);
   background: var(--lime);
   color: var(--bg);
 }
 
 .plan-featured .plan-cta:hover {
+  --fill: var(--lime-core);
   background: var(--lime-core);
   color: var(--bg);
 }
@@ -956,6 +1192,29 @@
   color: var(--copy);
 }
 
+/* Packing split: the photo on one side, who Netto is for on the other */
+
+.packing {
+  align-items: center;
+}
+
+/* The file is pre-cropped to the parcel and hands; the square crop takes its centre */
+.packing-img {
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  object-position: 50% 50%;
+  background: var(--faint);
+}
+
+@media (min-width: 900px) {
+  .packing {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: var(--space-8);
+  }
+}
+
 /* Closing band */
 
 .closer {
@@ -1021,4 +1280,139 @@
     opacity: 0;
     translate: 0 24px;
   }
+}
+
+/* v2 motion: every rule below is a no-op without JS or with reduced motion */
+
+@media (prefers-reduced-motion: no-preference) {
+  .beam-kept.is-lit .beam-bar::after {
+    animation: kept-pulse 800ms ease-out;
+  }
+
+  /* Headings rise word by word */
+  .js .split-word {
+    display: inline-block;
+    transition: opacity 500ms ease-out, transform 700ms cubic-bezier(0.33, 1, 0.68, 1);
+    transition-delay: calc(120ms + var(--i) * 70ms);
+  }
+
+  .js .split:not(.is-in) .split-word {
+    opacity: 0;
+    transform: translateY(0.45em);
+  }
+
+  /* Channel bars grow from zero, one row after another */
+  .js .leak-bar {
+    transition: transform 900ms cubic-bezier(0.33, 1, 0.68, 1);
+    transition-delay: calc(200ms + var(--i, 0) * 110ms);
+  }
+
+  .js .leak-bar-kept {
+    transition-delay: calc(320ms + var(--i, 0) * 110ms);
+  }
+
+  .js .leak-list:not(.is-in) .leak-bar {
+    transform: scaleX(0);
+  }
+
+  /* Magnetic buttons ease back when the pointer leaves */
+  .hero-cta,
+  .plan-cta {
+    transition: translate 260ms cubic-bezier(0.33, 1, 0.68, 1);
+  }
+
+  .hero-cta:hover::before,
+  .hero-cta:focus-visible::before,
+  .plan-cta:hover::before,
+  .plan-cta:focus-visible::before {
+    animation: cta-sweep 1100ms cubic-bezier(0.33, 1, 0.68, 1);
+  }
+
+  /* Pricing tilt: transform follows the pointer with a short lag */
+  .js .plan.reveal {
+    transition: opacity 600ms ease-out, translate 600ms cubic-bezier(0.2, 0.7, 0.2, 1),
+      transform 300ms cubic-bezier(0.33, 1, 0.68, 1);
+  }
+
+  /* Grain jumps in steps so it reads as film, not a scrolling texture */
+  body::after {
+    animation: grain 900ms steps(6) infinite;
+  }
+
+  /* Scroll progress, only where scroll-driven animations exist */
+  @supports (animation-timeline: scroll()) {
+    body::before {
+      content: '';
+      position: fixed;
+      inset-block-start: 0;
+      inset-inline: 0;
+      z-index: 60;
+      block-size: 2px;
+      background: var(--lime);
+      transform: scaleX(0);
+      transform-origin: 0 50%;
+      pointer-events: none;
+      animation: scroll-progress linear both;
+      animation-timeline: scroll(root block);
+    }
+
+    [dir='rtl'] body::before {
+      transform-origin: 100% 50%;
+    }
+  }
+
+  /* FAQ answers open and close smoothly where height can animate to auto */
+  @supports (interpolate-size: allow-keywords) and selector(::details-content) {
+    .faq {
+      interpolate-size: allow-keywords;
+    }
+
+    .faq details::details-content {
+      block-size: 0;
+      overflow-y: clip;
+      transition: block-size 380ms cubic-bezier(0.33, 1, 0.68, 1), content-visibility 380ms allow-discrete;
+    }
+
+    .faq details[open]::details-content {
+      block-size: auto;
+    }
+  }
+}
+
+/* Film grain over the whole page, static under reduced motion */
+body::after {
+  content: '';
+  position: fixed;
+  inset: -64px;
+  z-index: 70;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  opacity: 0.04;
+}
+
+@keyframes grain {
+  0% { transform: translate(0, 0); }
+  17% { transform: translate(-28px, 18px); }
+  33% { transform: translate(22px, -34px); }
+  50% { transform: translate(-40px, -12px); }
+  67% { transform: translate(34px, 26px); }
+  83% { transform: translate(-14px, 40px); }
+  100% { transform: translate(0, 0); }
+}
+
+@keyframes kept-pulse {
+  30% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes cta-sweep {
+  0% { rotate: 0turn; opacity: 0; }
+  15% { opacity: 1; }
+  75% { opacity: 1; }
+  100% { rotate: 1turn; opacity: 0; }
+}
+
+@keyframes scroll-progress {
+  to { transform: scaleX(1); }
 }

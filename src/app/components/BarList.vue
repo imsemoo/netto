@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { money } from '../../data/format'
+import Icon from './Icon.vue'
+import ProductThumb from './ProductThumb.vue'
 
 export interface BarStat {
   label: string
@@ -13,6 +15,10 @@ export interface BarItem {
   revenue: number
   kept: number
   orders: number
+  /** A channel logo or glyph from src/assets/icons. */
+  icon?: string
+  /** Shows the product's thumbnail beside the name. */
+  productId?: string
   /** Shown after revenue, before kept, e.g. ad spend or units. */
   stats?: BarStat[]
 }
@@ -35,6 +41,8 @@ const marginOf = (item: BarItem) => percent.format(item.revenue > 0 ? item.kept 
   <ul class="bar-list" role="list">
     <li v-for="item in items" :key="item.id" class="bar-row" :class="{ 'is-loss': item.kept < 0 }">
       <p class="bar-name">
+        <ProductThumb v-if="item.productId" :product-id="item.productId" :size="40" />
+        <Icon v-else-if="item.icon" :name="item.icon" :size="18" class="channel-logo" />
         {{ item.name }}
         <span v-if="item.kept < 0" class="bar-tag">Loses money</span>
       </p>
@@ -94,7 +102,7 @@ const marginOf = (item: BarItem) => percent.format(item.revenue > 0 ? item.kept 
 .bar-name {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   gap: var(--space-1) var(--space-3);
   font-size: var(--fs-body-sm);
   font-weight: 600;

@@ -33,13 +33,16 @@
 }
 
 .nav {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
 }
 
 .nav-link {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
   padding: var(--space-2) var(--space-3);
   border-inline-start: 2px solid transparent;
   font-family: var(--font-mono);
@@ -56,8 +59,33 @@
 }
 
 .nav-link[aria-current='page'] {
-  border-inline-start-color: var(--lime);
   color: var(--ink);
+}
+
+.nav-link[aria-current='page'] .nav-icon {
+  color: var(--lime);
+}
+
+/* Before the mark is measured, the active link keeps its own lime rule. */
+.nav:not(.has-mark) .nav-link[aria-current='page'] {
+  border-inline-start-color: var(--lime);
+}
+
+/* One lime mark slides between the links instead of each link owning a border. */
+.nav-mark {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: 2px;
+  block-size: var(--box-h);
+  transform: translateY(var(--box-y));
+  background: var(--lime);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.has-mark .nav-mark {
+  opacity: 1;
 }
 
 /* Top bar */
@@ -72,11 +100,28 @@
 }
 
 .range-switch {
+  position: relative;
   display: flex;
   border: 1px solid var(--dim-numeral);
 }
 
+.range-thumb {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: var(--box-w);
+  transform: translateX(var(--box-x));
+  background: var(--lime);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.has-thumb .range-thumb {
+  opacity: 1;
+}
+
 .range-button {
+  position: relative;
   padding: var(--space-2) var(--space-4);
   border: 0;
   background: transparent;
@@ -100,6 +145,32 @@
 .range-button[aria-pressed='true'] {
   background: var(--lime);
   color: var(--bg);
+}
+
+/* Once the thumb is placed it paints the lime, so the pressed button goes clear. */
+.has-thumb .range-button[aria-pressed='true'] {
+  background: transparent;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nav-mark.is-animated {
+    transition:
+      transform 320ms cubic-bezier(0.2, 0.7, 0.2, 1),
+      block-size 320ms cubic-bezier(0.2, 0.7, 0.2, 1),
+      inline-size 320ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .range-thumb.is-animated {
+    transition:
+      transform 280ms cubic-bezier(0.2, 0.7, 0.2, 1),
+      inline-size 280ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .nav-link,
+  .nav-icon,
+  .range-button {
+    transition: color 200ms ease-out;
+  }
 }
 
 .range-button:focus-visible {
@@ -140,6 +211,41 @@
 
 .topbar .concept-badge {
   margin-inline-start: auto;
+}
+
+/* Edge light: on fine pointers a card's top rule brightens under the pointer */
+
+@media (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .edge-light {
+    position: relative;
+  }
+
+  .edge-light::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: -1px;
+    block-size: 1px;
+    background: radial-gradient(220px circle at var(--edge-x, 50%) 0, var(--lime) 0%, #c6ff3d66 30%, transparent 70%);
+    opacity: 0;
+    transition: opacity 260ms ease-out;
+    pointer-events: none;
+  }
+
+  .edge-light:hover::before {
+    opacity: 1;
+  }
+}
+
+/* Icons */
+
+.channel-logo {
+  color: var(--ink);
+  opacity: 0.8;
+}
+
+.step-icon {
+  color: var(--muted-label);
 }
 
 /* Content */
@@ -188,6 +294,15 @@
 .state-message {
   align-items: flex-start;
   padding-block: var(--space-8);
+}
+
+.state-icon {
+  color: var(--muted-label);
+  stroke-width: 1.25;
+}
+
+.state-message[role='alert'] .state-icon {
+  color: #ff8f80;
 }
 
 .state-title {
@@ -291,6 +406,8 @@
   }
 
   .nav-link {
+    flex-direction: column;
+    gap: var(--space-1);
     padding: var(--space-3) 0;
     border-inline-start: 0;
     border-block-end: 2px solid transparent;
@@ -299,8 +416,16 @@
     text-align: center;
   }
 
-  .nav-link[aria-current='page'] {
+  .nav:not(.has-mark) .nav-link[aria-current='page'] {
     border-block-end-color: var(--lime);
+  }
+
+  .nav-mark {
+    inset-block-start: auto;
+    inset-block-end: 0;
+    inline-size: var(--box-w);
+    block-size: 2px;
+    transform: translateX(var(--box-x));
   }
 
   .topbar {

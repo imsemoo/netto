@@ -3,8 +3,10 @@ import { computed, onBeforeUnmount, onMounted, ref, useId } from 'vue'
 import { CHANNELS, PRODUCT_BY_ID } from '../../data/catalog'
 import { money, signed } from '../../data/format'
 import type { Order } from '../../data/generate'
-import { inRange, orderProfit, type WaterfallStep } from '../../data/metrics'
-import Waterfall from './Waterfall.vue'
+import { inRange, orderProfit } from '../../data/metrics'
+import { CHANNEL_ICON, STEP_ICON } from '../icons'
+import Icon from './Icon.vue'
+import ProductThumb from './ProductThumb.vue'
 
 const props = defineProps<{ orderId: string }>()
 const emit = defineEmits<{ close: [] }>()
@@ -40,15 +42,11 @@ const costs = computed(() => {
 
 const profit = computed(() => (order.value ? orderProfit(order.value) : 0))
 
-const steps = computed<WaterfallStep[]>(() => {
-  const o = order.value
-  if (!o) return []
-  return [
-    { key: 'revenue', label: 'Revenue', cents: o.revenueCents },
-    ...costs.value.map((c) => ({ key: c.key, label: c.label, cents: -c.cents })),
-    { key: 'kept', label: 'Kept', cents: profit.value },
-  ]
-})
+/** A step's bar as a share of revenue; a cost larger than revenue fills the track. */
+const shareOfRevenue = (cents: number) => {
+  const revenue = order.value?.revenueCents ?? 0
+  return revenue > 0 ? `${Math.min(100, (Math.abs(cents) / revenue) * 100).toFixed(1)}%` : '0%'
+}
 
 const lines = computed(() =>
   (order.value?.lines ?? []).map((line) => ({
@@ -97,6 +95,7 @@ function onDialogClick(event: MouseEvent): void {
     @click="onDialogClick"
   >
     <div class="drawer-panel">
+      <span v-if="order?.lines[0]" class="drawer-hero"><ProductThumb :product-id="order.lines[0].productId" eager /></span>
       <div class="drawer-top">
         <p class="label">Order</p>
         <button ref="closeButton" type="button" class="drawer-close" @click="emit('close')">Close</button>
@@ -107,7 +106,11 @@ function onDialogClick(event: MouseEvent): void {
           <h2 :id="headingId" class="drawer-id">{{ order.id }}</h2>
           <p class="drawer-meta">
             <span>{{ placed(order) }}</span>
-            <span>{{ CHANNEL_NAMES.get(order.channel) ?? order.channel }}</span>
+            <span class="drawer-channel">
+              <Icon :name="CHANNEL_ICON[order.channel]" :size="14" class="channel-logo" />{{
+                CHANNEL_NAMES.get(order.channel) ?? order.channel
+              }}
+            </span>
             <span>{{ order.region }}</span>
             <span v-if="order.returned" class="drawer-returned">Returned</span>
           </p>
@@ -123,7 +126,30 @@ function onDialogClick(event: MouseEvent): void {
           <p class="drawer-why"><span class="label">Why</span> {{ why }}</p>
         </section>
 
-        <Waterfall :steps="steps" size="mini" />
+        <section class="drawer-section">
+          <h3 class="drawer-subhead label">Where the revenue went</h3>
+          <ul class="drawer-flow" role="list">
+            <li class="drawer-flow-row">
+              <p class="drawer-flow-name">Revenue</p>
+              <p class="drawer-flow-value">{{ money(order.revenueCents, { cents: true }) }}</p>
+              <span class="drawer-flow-track" aria-hidden="true"><span class="drawer-flow-bar flow-revenue"></span></span>
+            </li>
+            <li v-for="cost in costs" :key="cost.key" class="drawer-flow-row">
+              <p class="drawer-flow-name"><Icon :name="STEP_ICON[cost.key]" :size="14" class="step-icon" />{{ cost.label }}</p>
+              <p class="drawer-flow-value">{{ signed(-cost.cents, { cents: true }) }}</p>
+              <span class="drawer-flow-track" aria-hidden="true">
+                <span v-if="cost.cents > 0" class="drawer-flow-bar flow-cost" :style="{ inlineSize: shareOfRevenue(cost.cents) }"></span>
+              </span>
+            </li>
+            <li class="drawer-flow-row drawer-flow-total" :class="profit < 0 ? 'drawer-loss' : 'drawer-gain'">
+              <p class="drawer-flow-name">{{ profit < 0 ? 'Lost' : 'Kept' }}</p>
+              <p class="drawer-flow-value">{{ signed(profit, { cents: true }) }}</p>
+              <span class="drawer-flow-track" aria-hidden="true">
+                <span v-if="profit !== 0" class="drawer-flow-bar flow-total" :style="{ inlineSize: shareOfRevenue(profit) }"></span>
+              </span>
+            </li>
+          </ul>
+        </section>
 
         <section class="drawer-section">
           <h3 class="drawer-subhead label">Line items</h3>
@@ -138,7 +164,9 @@ function onDialogClick(event: MouseEvent): void {
             </thead>
             <tbody>
               <tr v-for="line in lines" :key="line.productId">
-                <th scope="row" class="drawer-product">{{ line.name }}</th>
+                <th scope="row" class="drawer-product">
+                  <span class="drawer-product-name"><ProductThumb :product-id="line.productId" :size="48" eager />{{ line.name }}</span>
+                </th>
                 <td class="drawer-num">{{ line.qty }}</td>
                 <td class="drawer-num">{{ money(line.unitCents, { cents: true }) }}</td>
                 <td class="drawer-num">{{ money(line.totalCents, { cents: true }) }}</td>
@@ -155,16 +183,6 @@ function onDialogClick(event: MouseEvent): void {
               </tr>
             </tfoot>
           </table>
-        </section>
-
-        <section class="drawer-section">
-          <h3 class="drawer-subhead label">Cost breakdown</h3>
-          <dl class="drawer-costs">
-            <div v-for="cost in costs" :key="cost.key" class="drawer-cost">
-              <dt>{{ cost.label }}</dt>
-              <dd>{{ money(cost.cents, { cents: true }) }}</dd>
-            </div>
-          </dl>
         </section>
       </template>
 
@@ -203,17 +221,29 @@ function onDialogClick(event: MouseEvent): void {
 
 .drawer::backdrop {
   background: #000000a6;
+  backdrop-filter: blur(6px);
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .drawer[open] {
-    animation: drawer-in 220ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    animation: drawer-in 280ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .drawer[open]::backdrop {
+    animation: backdrop-in 280ms ease-out;
   }
 }
 
 @keyframes drawer-in {
   from {
     transform: translateX(var(--drawer-from));
+  }
+}
+
+@keyframes backdrop-in {
+  from {
+    background: transparent;
+    backdrop-filter: blur(0);
   }
 }
 
@@ -278,6 +308,18 @@ function onDialogClick(event: MouseEvent): void {
   font-size: 13px;
   line-height: var(--lh-label);
   color: var(--muted-label);
+}
+
+.drawer-channel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.drawer-product-name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
 }
 
 .drawer-returned {
@@ -376,33 +418,123 @@ function onDialogClick(event: MouseEvent): void {
   overflow-wrap: anywhere;
 }
 
-.drawer-costs {
+/* The first product's photo, full bleed across the top of the panel */
+.drawer-hero {
+  display: block;
+  flex: none;
+  block-size: 120px;
+  margin: calc(-1 * var(--space-5)) calc(-1 * var(--space-5)) 0;
+}
+
+.drawer-hero :deep(.thumb) {
+  border-radius: 0;
+}
+
+/* Where the revenue went: one row per step, each bar a share of revenue */
+.drawer-flow {
   display: flex;
   flex-direction: column;
-  margin: 0;
+  gap: var(--space-3);
+  padding: 0;
+  list-style: none;
   font-family: var(--font-mono);
   font-size: 14px;
   line-height: var(--lh-label);
 }
 
-.drawer-cost {
+.drawer-flow-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px var(--space-4);
+}
+
+.drawer-flow-row > * {
+  min-width: 0;
+}
+
+.drawer-flow-name {
   display: flex;
-  justify-content: space-between;
-  gap: var(--space-4);
-  padding-block: var(--space-2);
-}
-
-.drawer-cost + .drawer-cost {
-  border-block-start: 1px solid var(--faint);
-}
-
-.drawer-cost dt {
+  align-items: center;
+  gap: var(--space-2);
   color: var(--muted-label);
 }
 
-.drawer-cost dd {
-  margin: 0;
+.drawer-flow-value {
+  text-align: end;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
+}
+
+.drawer-flow-track {
+  grid-column: 1 / -1;
+  display: block;
+  block-size: 10px;
+  background: var(--faint);
+}
+
+.drawer-flow-bar {
+  display: block;
+  block-size: 100%;
+  min-inline-size: 4px;
+}
+
+.flow-revenue {
+  inline-size: 100%;
+  background: var(--ink);
+}
+
+.flow-cost {
+  background: var(--muted-label);
+}
+
+.drawer-flow-total {
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--faint);
+  font-weight: 700;
+}
+
+.drawer-flow-total .drawer-flow-name {
+  color: inherit;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.drawer-flow-total .drawer-flow-track {
+  block-size: 14px;
+}
+
+.drawer-gain .flow-total {
+  background: var(--lime);
+}
+
+.drawer-loss .flow-total {
+  background: #ff8f80;
+}
+
+/* Bars grow from inline-start one after another as the drawer opens */
+@media (prefers-reduced-motion: no-preference) {
+  .drawer[open] .drawer-flow-bar {
+    transform-origin: 0 50%;
+    animation: flow-grow 520ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+    animation-delay: calc(var(--row, 0) * 60ms);
+  }
+
+  .drawer:dir(rtl)[open] .drawer-flow-bar {
+    transform-origin: 100% 50%;
+  }
+}
+
+.drawer-flow-row:nth-child(2) { --row: 1; }
+.drawer-flow-row:nth-child(3) { --row: 2; }
+.drawer-flow-row:nth-child(4) { --row: 3; }
+.drawer-flow-row:nth-child(5) { --row: 4; }
+.drawer-flow-row:nth-child(6) { --row: 5; }
+.drawer-flow-row:nth-child(7) { --row: 6; }
+
+@keyframes flow-grow {
+  from {
+    transform: scaleX(0);
+  }
 }
 
 .drawer-missing {

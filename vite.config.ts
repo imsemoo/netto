@@ -89,6 +89,7 @@ function losingRows(): string {
   return pickLosing()
     .map(
       (o) => `<li class="loss">
+            <img class="loss-thumb" src="/products/${o.lines[0].productId}.webp" width="56" height="56" alt="${escapeHtml(PRODUCT_BY_ID[o.lines[0].productId].name)}" loading="lazy" decoding="async" />
             <p class="loss-id">${escapeHtml(o.id)}</p>
             <p class="loss-channel">${escapeHtml(channelName(o.channel))}</p>
             <p class="loss-reason"><span class="sr-only">Main cost </span>${lossReason(o)}</p>

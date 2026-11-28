@@ -5,8 +5,11 @@ import { CHANNELS, type ChannelId } from '../../data/catalog'
 import { money, signed } from '../../data/format'
 import type { Order } from '../../data/generate'
 import { inRange } from '../../data/metrics'
+import Icon from '../components/Icon.vue'
 import OrderDrawer from '../components/OrderDrawer.vue'
+import ProductThumb from '../components/ProductThumb.vue'
 import StateView from '../components/StateView.vue'
+import { CHANNEL_ICON } from '../icons'
 import { store } from '../store'
 import './orders.css'
 
@@ -282,6 +285,7 @@ onBeforeUnmount(() => resizeObserver?.disconnect())
       </p>
 
       <div v-if="summary.count === 0" class="state state-message orders-empty" role="status">
+        <Icon name="inbox" :size="64" class="state-icon" draw />
         <p class="state-title">No orders match these filters</p>
         <button type="button" class="state-action" @click="clearFilters">Clear filters</button>
       </div>
@@ -330,8 +334,18 @@ onBeforeUnmount(() => resizeObserver?.disconnect())
                   </button>
                 </th>
                 <td>{{ row.date }}</td>
-                <td>{{ row.channel }}</td>
-                <td class="orders-num">{{ row.items }}</td>
+                <td>
+                  <span class="orders-channel">
+                    <Icon :name="CHANNEL_ICON[row.order.channel]" :size="14" class="channel-logo" />{{ row.channel }}
+                  </span>
+                </td>
+                <td class="orders-num">
+                  <span class="orders-items">
+                    <ProductThumb v-if="row.order.lines[0]" :product-id="row.order.lines[0].productId" :size="24" />{{
+                      row.items
+                    }}
+                  </span>
+                </td>
                 <td class="orders-num">{{ money(row.order.revenueCents, { cents: true }) }}</td>
                 <td class="orders-num">{{ money(row.order.adCostCents, { cents: true }) }}</td>
                 <td class="orders-num">{{ money(row.order.shippingCents, { cents: true }) }}</td>
